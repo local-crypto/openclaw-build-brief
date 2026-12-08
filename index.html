@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What we built in OpenClaw</title>
+<style>
+  :root { color-scheme: light dark; --bg:#0f1419; --card:#1a2330; --text:#e7eef6; --muted:#9bb0c3; --accent:#7ec8ff; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:760px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+  h1 { font-size:1.8rem; margin-bottom:.25rem; }
+  h2 { font-size:1.15rem; margin-top:2rem; color:var(--accent); }
+  p.lead { color:var(--muted); }
+  section { background:var(--card); border-radius:12px; padding:1rem 1.2rem; margin-top:1rem; }
+  ul { margin:.4rem 0 0; padding-left:1.2rem; }
+  code { font-size:.9em; }
+  footer { margin-top:2rem; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>What we built in OpenClaw</h1>
+  <p class="lead">A short brief of the Agent Factory workspace as of 8 Dec 2026. Private notes only. No secrets.</p>
+
+  <section>
+    <h2>Agent Factory</h2>
+    <p>A small framework for agent-driven software work: frozen specs, one task at a time, and a file-based state machine.</p>
+    <ul>
+      <li><code>factory-ctl init</code> scaffolds a project from templates and starts git plus state.</li>
+      <li><code>status</code> prints a compact snapshot for the next agent turn.</li>
+      <li><code>set-phase</code> moves ideation → spec review → building → testing → deploying → done, or blocked.</li>
+      <li><code>record-attempt</code> logs pass/fail and blocks after three failures.</li>
+      <li><code>checkpoint</code> and <code>handoff</code> save a short recovery brief after context gets long.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Four playbooks</h2>
+    <ul>
+      <li><strong>spec-architect</strong> turns an idea into a frozen spec.</li>
+      <li><strong>builder</strong> implements one task.</li>
+      <li><strong>tester</strong> runs checks and records the attempt.</li>
+      <li><strong>deployer</strong> handles commit and deploy notes.</li>
+    </ul>
+    <p>Each playbook starts from <code>status</code> plus <code>checkpoint</code>, and asks for a handoff when context grows.</p>
+  </section>
+
+  <section>
+    <h2>Project memory</h2>
+    <p>A local vector store with three namespaces: main, personal, and work. Commands switch project, add a note, and search the current project or all of them. State is a file, not a variable that resets every time Node starts. Search uses keywords always, and embeddings when local Ollama is up.</p>
+  </section>
+
+  <section>
+    <h2>Local stack around it</h2>
+    <ul>
+      <li>OpenClaw gateway on this machine, token auth, coding tools profile.</li>
+      <li>Node 24, Python 3.12, Git. Ollama on localhost for local models.</li>
+      <li>Thin wrappers for Figma, GitHub, and docs reference tools.</li>
+    </ul>
+  </section>
+
+  <footer>Written for the Agent factory group, Simple intro topic. Open index.html in a browser.</footer>
+</main>
+</body>
+</html>
