@@ -1,0 +1,9 @@
+{
+  "model": null,
+  "contextBudget": 40000,
+  "skills": [],
+  "mcp": [],
+  "readPaths": [],
+  "writePaths": [],
+  "outputContract": "Return the assigned artifact, acceptance evidence, and any blockers."
+}
