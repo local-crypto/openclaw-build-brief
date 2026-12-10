@@ -1,65 +1,90 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What we built in OpenClaw</title>
+<meta name="theme-color" content="#f5f3ed">
+<meta name="description" content="A practical guide to how the Agent Factory queue works today, with a local-only illustrative simulation.">
+<title>Agent Factory — work, queued with care</title>
 <style>
-  :root { color-scheme: light dark; --bg:#0f1419; --card:#1a2330; --text:#e7eef6; --muted:#9bb0c3; --accent:#7ec8ff; }
-  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
-  main { max-width:760px; margin:0 auto; padding:2rem 1.25rem 4rem; }
-  h1 { font-size:1.8rem; margin-bottom:.25rem; }
-  h2 { font-size:1.15rem; margin-top:2rem; color:var(--accent); }
-  p.lead { color:var(--muted); }
-  section { background:var(--card); border-radius:12px; padding:1rem 1.2rem; margin-top:1rem; }
-  ul { margin:.4rem 0 0; padding-left:1.2rem; }
-  code { font-size:.9em; }
-  footer { margin-top:2rem; color:var(--muted); font-size:.85rem; }
+:root{--paper:#f5f3ed;--ink:#182623;--muted:#56635d;--line:#d7d8ce;--green:#245b45;--lime:#d4eb78;--orange:#ba4f2b;--white:#fffef9;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:6rem}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 var(--sans)}a{color:inherit}a:hover{text-decoration-thickness:2px}button{font:inherit}.skip{position:absolute;top:-4rem;left:1rem;background:var(--ink);color:white;padding:.7rem;z-index:9}.skip:focus{top:1rem}:focus-visible{outline:3px solid var(--orange);outline-offset:3px}.topbar{position:sticky;top:0;z-index:5;background:rgba(245,243,237,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.nav{max-width:1200px;margin:auto;padding:.8rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}.brand{font-weight:800;letter-spacing:-.04em;text-decoration:none}.brand-mark{display:inline-grid;place-items:center;width:1.8rem;height:1.8rem;margin-right:.45rem;background:var(--green);color:var(--lime);border-radius:50%;font-family:var(--mono);font-size:.8rem}.navlinks{display:flex;gap:1.35rem;flex-wrap:wrap}.navlinks a{font-size:.82rem;font-weight:650;text-decoration:none;color:#394740}.wrap{max-width:1200px;margin:auto;padding:0 2rem}.hero{padding:5.2rem 0 4rem;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.75fr);gap:4rem;align-items:center}.eyebrow,.label{font:700 .72rem/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--green)}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(3rem,7vw,6.3rem);line-height:.98;letter-spacing:-.075em;max-width:800px;margin:.8rem 0 1.25rem}h1 em{font-family:Georgia,serif;font-weight:400;color:var(--green)}.lead{font-size:1.2rem;line-height:1.55;color:var(--muted);max-width:640px}.stamp{display:inline-flex;align-items:center;gap:.55rem;border:1px solid var(--orange);color:#873719;padding:.45rem .7rem;font:700 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase}.stamp:before{content:"";width:.55rem;height:.55rem;background:var(--orange);border-radius:50%}.hero-art{background:var(--green);color:white;padding:1.35rem;border-radius:4px;transform:rotate(1.2deg);box-shadow:12px 12px 0 var(--lime)}.art-top{display:flex;justify-content:space-between;font: .72rem var(--mono);color:#d5e4d9;border-bottom:1px solid #658173;padding-bottom:.8rem}.art-flow{padding:1.2rem 0 .3rem}.art-step{display:flex;align-items:center;gap:.75rem;padding:.68rem .25rem;border-bottom:1px solid #658173}.art-step:last-child{border:0}.art-num{font: .7rem var(--mono);color:var(--lime)}.art-step b{font-size:.88rem}.art-step small{display:block;color:#d5e4d9;font-size:.73rem}.art-line{height:1rem;border-left:1px dashed #a8c5ad;margin-left:.6rem}.section{padding:5rem 0;border-top:1px solid var(--line)}.section-head{display:grid;grid-template-columns:.7fr 1.3fr;gap:2rem;margin-bottom:2.4rem}.section-head h2{font-size:clamp(2rem,4vw,3.5rem);line-height:1.05;letter-spacing:-.06em;margin:.4rem 0}.section-head p{color:var(--muted);max-width:600px;margin:.6rem 0}.queue-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.queue-card{background:var(--white);border:1px solid var(--line);padding:1.4rem;border-radius:4px;position:relative}.queue-card:before{content:attr(data-n);position:absolute;right:1.25rem;top:1rem;font: .74rem var(--mono);color:var(--green)}.queue-card h3{font-size:1.12rem;margin:.2rem 2rem .45rem 0}.queue-card p{color:var(--muted);font-size:.93rem;margin:0}.wide{grid-column:1/-1}.callout{margin-top:1rem;padding:1.15rem 1.35rem;border-left:4px solid var(--orange);background:#f0e9df;color:#433b33}.callout b{color:var(--ink)}.callout p{margin:0;font-size:.92rem}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.panel{padding:1.6rem;background:var(--green);color:white;border-radius:4px}.panel.light{background:#e8eadd;color:var(--ink)}.panel h3{font-size:1.35rem;letter-spacing:-.03em;margin:.25rem 0 .7rem}.panel p,.panel li{font-size:.93rem;color:#e0e9e0}.panel.light p,.panel.light li{color:#46534b}.panel ul{padding-left:1.2rem;margin:0}.panel li+li{margin-top:.45rem}.panel .label{color:var(--lime)}.panel.light .label{color:var(--green)}.demo{background:#172923;color:white;padding:1.5rem;border-radius:5px}.demo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;border-bottom:1px solid #4d6257;padding-bottom:1rem}.demo-head h3{font-size:1.45rem;letter-spacing:-.04em;margin:.2rem 0}.demo-head p{color:#d1ddd3;font-size:.85rem;margin:0}.sim-tag{font:700 .67rem var(--mono);text-transform:uppercase;letter-spacing:.08em;background:var(--lime);color:#1a2c22;padding:.4rem .55rem;white-space:nowrap}.sim-note{margin:1rem 0;padding:.8rem 1rem;border:1px solid #64786c;color:#e2e9e2;font-size:.86rem}.sim-note strong{color:var(--lime)}.task-list{display:grid;gap:.6rem;margin:1rem 0}.task{display:grid;grid-template-columns:2.2rem 1fr auto;align-items:center;gap:.75rem;background:#243b30;padding:.78rem .85rem;border-left:3px solid #849589}.task.current{border-left-color:var(--lime);background:#2b4437}.task.done{border-left-color:#a8c6ae}.task-num{font: .7rem var(--mono);color:var(--lime)}.task-title{font-size:.88rem;font-weight:700}.task-meta{display:block;color:#c1d0c4;font-size:.74rem}.status{font: .66rem var(--mono);text-transform:uppercase;letter-spacing:.04em;border:1px solid #87978b;padding:.24rem .4rem;white-space:nowrap}.status:before{content:"";display:inline-block;width:.43rem;height:.43rem;border-radius:50%;background:currentColor;margin-right:.35rem}.task.done .status{color:#c7e0b7}.task.current .status{color:var(--lime)}.task.pending .status{color:#e0e5dc}.controls{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:1rem}.btn{border:1px solid var(--lime);background:var(--lime);color:#172923;font-weight:750;padding:.7rem .95rem;border-radius:2px;cursor:pointer}.btn:hover{background:#e4f69b}.btn.secondary{background:transparent;color:white;border-color:#9bb0a0}.btn.secondary:hover{background:#2d4438}.btn:disabled{opacity:.55;cursor:not-allowed}.demo-foot{color:#c1d0c4;font-size:.77rem;margin:1rem 0 0}.live{min-height:1.5rem;color:var(--lime);font-size:.84rem;margin:.65rem 0 0}.sources{display:flex;flex-wrap:wrap;gap:.65rem 1.2rem}.sources a{font-size:.8rem;color:var(--muted)}footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.mono{font-family:var(--mono)}@media(max-width:760px){.nav{padding:.75rem 1rem;align-items:flex-start}.navlinks{gap:.45rem .8rem;justify-content:flex-end}.navlinks a{font-size:.75rem}.wrap{padding:0 1.1rem}.hero{padding:3.5rem 0;grid-template-columns:1fr;gap:2rem}.hero-art{max-width:500px}.section{padding:3.5rem 0}.section-head{grid-template-columns:1fr;gap:.3rem;margin-bottom:1.5rem}.queue-grid,.two-col{grid-template-columns:1fr}.wide{grid-column:auto}}@media(max-width:420px){.nav{display:block}.navlinks{justify-content:flex-start;margin-top:.55rem}.hero{padding-top:2.7rem}h1{font-size:3.35rem}.task{grid-template-columns:1.6rem 1fr;gap:.55rem}.task .status{grid-column:2;justify-self:start}.demo{padding:1rem}.demo-head{display:block}.sim-tag{display:inline-block;margin-top:.75rem}.controls .btn{flex:1}.queue-card{padding:1.15rem}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<main>
-  <h1>What we built in OpenClaw</h1>
-  <p class="lead">A short brief of the Agent Factory workspace as of 8 Dec 2026. Private notes only. No secrets.</p>
-
-  <section>
-    <h2>Agent Factory</h2>
-    <p>A small framework for agent-driven software work: frozen specs, one task at a time, and a file-based state machine.</p>
-    <ul>
-      <li><code>factory-ctl init</code> scaffolds a project from templates and starts git plus state.</li>
-      <li><code>status</code> prints a compact snapshot for the next agent turn.</li>
-      <li><code>set-phase</code> moves ideation → spec review → building → testing → deploying → done, or blocked.</li>
-      <li><code>record-attempt</code> logs pass/fail and blocks after three failures.</li>
-      <li><code>checkpoint</code> and <code>handoff</code> save a short recovery brief after context gets long.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>Four playbooks</h2>
-    <ul>
-      <li><strong>spec-architect</strong> turns an idea into a frozen spec.</li>
-      <li><strong>builder</strong> implements one task.</li>
-      <li><strong>tester</strong> runs checks and records the attempt.</li>
-      <li><strong>deployer</strong> handles commit and deploy notes.</li>
-    </ul>
-    <p>Each playbook starts from <code>status</code> plus <code>checkpoint</code>, and asks for a handoff when context grows.</p>
-  </section>
-
-  <section>
-    <h2>Project memory</h2>
-    <p>A local vector store with three namespaces: main, personal, and work. Commands switch project, add a note, and search the current project or all of them. State is a file, not a variable that resets every time Node starts. Search uses keywords always, and embeddings when local Ollama is up.</p>
-  </section>
-
-  <section>
-    <h2>Local stack around it</h2>
-    <ul>
-      <li>OpenClaw gateway on this machine, token auth, coding tools profile.</li>
-      <li>Node 24, Python 3.12, Git. Ollama on localhost for local models.</li>
-      <li>Thin wrappers for Figma, GitHub, and docs reference tools.</li>
-    </ul>
-  </section>
-
-  <footer>Written for the Agent factory group, Simple intro topic. Open index.html in a browser.</footer>
-</main>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><nav class="nav" aria-label="Main navigation"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">AF</span>Agent Factory</a><div class="navlinks"><a href="#flow">Queue flow</a><a href="#worker">Worker model</a><a href="#custody">Custody</a><a href="#demo">Local demo</a></div></nav></header>
+<main id="main" class="wrap">
+<section class="hero" id="top"><div><div class="eyebrow">A field guide to the current system</div><h1>Work, <em>queued</em><br>with care.</h1><p class="lead">Agent Factory turns a project request into versioned requirements and a sequence of bounded tasks. Here’s what the queue does today—and where its boundaries are.</p><span class="stamp">Current behavior · not a product promise</span></div><aside class="hero-art" aria-label="Illustration of the queue lifecycle"><div class="art-top"><span>QUEUE / LIFECYCLE</span><span>01—04</span></div><div class="art-flow"><div class="art-step"><span class="art-num">01</span><div><b>Intake</b><small>Write a versioned spec</small></div></div><div class="art-line"></div><div class="art-step"><span class="art-num">02</span><div><b>Research → spec</b><small>Sequential, fresh task context</small></div></div><div class="art-line"></div><div class="art-step"><span class="art-num">03</span><div><b>Approved build</b><small>Pinned to exact spec revision</small></div></div><div class="art-line"></div><div class="art-step"><span class="art-num">04</span><div><b>Tick drains queue</b><small>Eligible work, until none remains</small></div></div></div></aside></section>
+<section class="section" id="flow"><div class="section-head"><div><div class="eyebrow">01 / Queue flow</div><h2>One task.<br>Fresh context.</h2></div><p>Intake records a versioned spec. Research and spec tasks then run sequentially, each with a fresh worker/model transcript. Implementation starts only after approval, pinned to that exact spec revision.</p></div><div class="queue-grid"><article class="queue-card" data-n="01"><h3>A tick keeps moving</h3><p>A queue tick drains eligible tasks until there are none left. It doesn’t stop after a single task merely because its transcript has ended.</p></article><article class="queue-card" data-n="02"><h3>Long work can rotate</h3><p>At around 40k tokens, a long task can rotate to a fresh worker context with a checkpoint to carry the work forward.</p></article><article class="queue-card" data-n="03"><h3>Requirements stay pinned</h3><p>Active work keeps its requirements pinned. An owner change waits until active work ends, then becomes a linked fresh spec/build task.</p></article><article class="queue-card" data-n="04"><h3>Follow-ups are bounded</h3><p>Builders can file up to five bounded follow-ups. A cap of 1,000 pending or active tasks is a safety limit—not automatic task decomposition.</p></article></div></section>
+<section class="section" id="worker"><div class="section-head"><div><div class="eyebrow">02 / Worker & memory</div><h2>Custom loop,<br>honest limits.</h2></div><p>The queue worker is a sandboxed custom Gateway-model loop—not a normal OpenClaw agent tool-calling turn. Its available context and capabilities are intentionally narrower.</p></div><div class="two-col"><article class="panel"><div class="label">The Factory queue today</div><h3>Bounded by design</h3><ul><li>Does not inherit arbitrary MCP or plugin tools, or global chat memory.</li><li>Current Gateway has no MCP servers configured.</li><li>Shares only bounded, project-scoped Markdown in <code>agents/memory/*.md</code>, as untrusted context.</li><li>Personal/global memory and secrets do not belong in project memory.</li></ul></article><article class="panel light"><div class="label">A different OpenClaw path</div><h3>Not migrated to native subagents</h3><p>Native OpenClaw subagents can inherit the requester’s policy-filtered tools, skills, and memory tools. The Factory queue has not yet moved to that native worker path; do not assume those capabilities apply here.</p></article></div></section>
+<section class="section" id="custody"><div class="section-head"><div><div class="eyebrow">03 / Custody & publishing</div><h2>Local custody.<br>Separate publish.</h2></div><p>Completing queue work and publishing the site are distinct steps. The queue’s integration boundary is local Git, not GitHub deployment.</p></div><div class="queue-grid"><article class="queue-card" data-n="GIT"><h3>Checked, then fast-forwarded</h3><p>Worker commits are checked against isolated checkout custody and integrated by fast-forward to local <code>main</code>. The queue does not itself push to GitHub.</p></article><article class="queue-card" data-n="QA"><h3>Reported checks aren’t independent QA</h3><p>Checks reported by a worker are not an independent quality gate. This page does not imply a separate reviewer role.</p></article><article class="queue-card wide" data-n="PAGES"><h3>GitHub Pages publishes separately</h3><p>The repository’s existing Pages workflow handles publishing from the main branch. Queue completion does not trigger a queue-side push.</p></article></div></section>
+<section class="section" id="demo"><div class="section-head"><div><div class="eyebrow">04 / Try the model</div><h2>A local-only<br>queue sketch.</h2></div><p>Advance deterministic sample work, reset it, or add an illustrative linked change. This is a small interaction model—not a connection to a live Factory queue.</p></div><div class="demo"><div class="demo-head"><div><div class="label" style="color:var(--lime)">Illustrative interaction</div><h3>Sample queue visualizer</h3><p>Task context renews at each task boundary.</p></div><span class="sim-tag">Simulated · local only</span></div><div class="sim-note"><strong>Simulation only.</strong> No live Factory tools, network calls, or submitted input. Sample state exists only in this page session.</div><div class="task-list" id="tasks" aria-label="Simulated queue tasks"></div><div class="controls"><button class="btn" id="start" type="button">Start simulation</button><button class="btn secondary" id="change" type="button">Queue linked change</button><button class="btn secondary" id="reset" type="button">Reset sample</button></div><p class="live" id="announcement" role="status" aria-live="polite" aria-atomic="true">Simulation ready. No live queue is connected.</p><p class="demo-foot">The linked change waits behind active work and starts a fresh spec/build task. The example is deterministic and never leaves your browser.</p></div></section>
+<section class="section" id="sources"><div class="section-head"><div><div class="eyebrow">Further reading</div><h2>Accessible by default.</h2></div><p>Reference guidance for motion, keyboard operation, and readable contrast.</p></div><div class="sources"><a href="https://web.dev/articles/animations-overview?hl=en">web.dev · Animations overview</a><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion">MDN · prefers-reduced-motion</a><a href="https://www.w3.org/WAI/WCAG22/Understanding/keyboard">W3C · Keyboard</a><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum">W3C · Contrast minimum</a></div></section>
+</main><footer class="wrap"><span>Agent Factory · A guide to current queue behavior</span><span>Static page · no analytics · no live queue connection</span></footer>
+<script>
+(() => {
+  const initial = [
+    {title:'Research the request',meta:'Research task · fresh transcript',state:'pending'},
+    {title:'Draft the versioned spec',meta:'Spec task · fresh transcript',state:'pending'},
+    {title:'Implement approved revision',meta:'Build task · pinned spec revision',state:'pending'}
+  ];
+  let tasks = initial.map(task => ({...task}));
+  let running = false;
+  const list = document.querySelector('#tasks');
+  const announcement = document.querySelector('#announcement');
+  const start = document.querySelector('#start');
+  const change = document.querySelector('#change');
+  function render() {
+    list.replaceChildren(...tasks.map((task, i) => {
+      const row = document.createElement('div');
+      row.className = `task ${task.state}`;
+      const number = document.createElement('span'); number.className = 'task-num'; number.textContent = String(i + 1).padStart(2, '0');
+      const info = document.createElement('span');
+      const title = document.createElement('span'); title.className = 'task-title'; title.textContent = task.title;
+      const meta = document.createElement('span'); meta.className = 'task-meta'; meta.textContent = task.meta;
+      info.append(title, meta);
+      const status = document.createElement('span'); status.className = 'status'; status.textContent = task.state === 'done' ? 'Complete' : task.state === 'current' ? 'Active' : 'Waiting';
+      row.append(number, info, status);
+      return row;
+    }));
+    start.disabled = running || tasks.every(task => task.state === 'done');
+  }
+  function step() {
+    const index = tasks.findIndex(task => task.state !== 'done');
+    if (index < 0) { running = false; render(); announcement.textContent = 'Simulation complete. No eligible sample tasks remain.'; return; }
+    tasks[index].state = 'current';
+    render();
+    announcement.textContent = `Simulated task ${index + 1} active: ${tasks[index].title}. Fresh task context.`;
+    window.setTimeout(() => {
+      tasks[index].state = 'done';
+      const next = tasks.findIndex(task => task.state === 'pending');
+      if (next >= 0) tasks[next].state = 'current';
+      render();
+      if (next >= 0) {
+        announcement.textContent = `Task complete. Fresh context started for ${tasks[next].title}.`;
+        window.setTimeout(step, 650);
+      } else {
+        running = false; render(); announcement.textContent = 'Simulation complete. No eligible sample tasks remain.';
+      }
+    }, 800);
+  }
+  start.addEventListener('click', () => {
+    if (running || tasks.every(task => task.state === 'done')) return;
+    running = true; announcement.textContent = 'Starting illustrative queue simulation.'; step();
+  });
+  change.addEventListener('click', () => {
+    if (tasks.some(task => task.title === 'Linked owner change: fresh spec + build')) {
+      announcement.textContent = 'The sample linked change is already queued.'; return;
+    }
+    tasks.push({title:'Linked owner change: fresh spec + build',meta:'Linked follow-up · fresh transcript after active work',state:'pending'});
+    render(); announcement.textContent = 'Simulated linked change queued behind active work. It will use a fresh task context.';
+  });
+  document.querySelector('#reset').addEventListener('click', () => {
+    running = false; tasks = initial.map(task => ({...task})); render();
+    announcement.textContent = 'Sample reset. Simulation ready; no live queue is connected.';
+  });
+  render();
+})();
+</script>
 </body>
 </html>
